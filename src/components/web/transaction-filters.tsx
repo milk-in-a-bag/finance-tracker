@@ -1,11 +1,100 @@
 "use client";
 
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
-import { useCallback, useTransition } from "react";
+import { useCallback, useTransition, useState, useRef, useEffect } from "react";
+import { cn } from "@/lib/utils";
 
 const TYPES = ["SENT", "PAYBILL", "AIRTIME", "WITHDRAWAL"];
 
 type Category = { id: string; name: string };
+
+/* ── Minimal custom select ─────────────────────────────────────────────── */
+
+type SelectOption = { value: string; label: string };
+
+function CustomSelect({
+  value,
+  onChange,
+  options,
+  placeholder,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  options: SelectOption[];
+  placeholder: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  const selected = options.find((o) => o.value === value);
+
+  useEffect(() => {
+    function handler(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        className={cn(
+          "h-9 pl-3 pr-8 rounded-lg bg-card border text-sm transition-colors flex items-center gap-2 min-w-[130px]",
+          open
+            ? "border-primary/50 ring-1 ring-primary/50"
+            : "border-border/60 hover:border-border",
+          value ? "text-foreground" : "text-muted-foreground",
+        )}
+      >
+        <span className="truncate">{selected?.label ?? placeholder}</span>
+        <svg
+          viewBox="0 0 20 20"
+          fill="currentColor"
+          className={cn(
+            "w-3.5 h-3.5 text-muted-foreground absolute right-2.5 transition-transform",
+            open && "rotate-180",
+          )}
+        >
+          <path
+            fillRule="evenodd"
+            d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z"
+            clipRule="evenodd"
+          />
+        </svg>
+      </button>
+
+      {open && (
+        <div className="absolute z-50 top-full mt-1 left-0 min-w-full bg-card border border-border/60 rounded-lg shadow-lg overflow-hidden">
+          {options.map((o) => (
+            <button
+              key={o.value}
+              type="button"
+              onClick={() => {
+                onChange(o.value);
+                setOpen(false);
+              }}
+              className={cn(
+                "w-full text-left px-3 py-2 text-sm transition-colors",
+                o.value === value
+                  ? "bg-primary/15 text-primary font-medium"
+                  : "text-foreground hover:bg-accent",
+              )}
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ── Main filters component ────────────────────────────────────────────── */
 
 export function TransactionFilters({ categories }: { categories: Category[] }) {
   const router = useRouter();
@@ -36,6 +125,17 @@ export function TransactionFilters({ categories }: { categories: Category[] }) {
 
   const hasFilters = current.search || current.type || current.category;
 
+  const typeOptions: SelectOption[] = [
+    { value: "", label: "All types" },
+    ...TYPES.map((t) => ({ value: t, label: t })),
+  ];
+
+  const categoryOptions: SelectOption[] = [
+    { value: "", label: "All categories" },
+    { value: "uncategorized", label: "Uncategorized" },
+    ...categories.map((c) => ({ value: c.id, label: c.name })),
+  ];
+
   return (
     <div className="flex flex-wrap items-center gap-3">
       {/* Search */}
@@ -61,33 +161,20 @@ export function TransactionFilters({ categories }: { categories: Category[] }) {
       </div>
 
       {/* Type filter */}
-      <select
+      <CustomSelect
         value={current.type}
-        onChange={(e) => update("type", e.target.value)}
-        className="h-9 px-3 rounded-lg bg-card border border-border/60 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary/50 focus:border-primary/50 transition-colors"
-      >
-        <option value="">All types</option>
-        {TYPES.map((t) => (
-          <option key={t} value={t}>
-            {t}
-          </option>
-        ))}
-      </select>
+        onChange={(v) => update("type", v)}
+        options={typeOptions}
+        placeholder="All types"
+      />
 
       {/* Category filter */}
-      <select
+      <CustomSelect
         value={current.category}
-        onChange={(e) => update("category", e.target.value)}
-        className="h-9 px-3 rounded-lg bg-card border border-border/60 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary/50 focus:border-primary/50 transition-colors"
-      >
-        <option value="">All categories</option>
-        <option value="uncategorized">Uncategorized</option>
-        {categories.map((c) => (
-          <option key={c.id} value={c.id}>
-            {c.name}
-          </option>
-        ))}
-      </select>
+        onChange={(v) => update("category", v)}
+        options={categoryOptions}
+        placeholder="All categories"
+      />
 
       {/* Clear */}
       {hasFilters && (

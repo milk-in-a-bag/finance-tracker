@@ -51,6 +51,7 @@ model Transaction {
   category        Category?        @relation(fields: [categoryId], references: [id])
   rawSms          String
   transactionDate DateTime
+  transactionCost Decimal?         @db.Decimal(10, 2)
   createdAt       DateTime         @default(now())
 
   @@index([categoryId])

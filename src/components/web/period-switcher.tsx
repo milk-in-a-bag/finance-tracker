@@ -24,13 +24,13 @@ export function PeriodSwitcher({
     basePath === "/insights" ? INSIGHTS_PERIODS : DASHBOARD_PERIODS;
 
   return (
-    <div className="flex items-center gap-1 bg-muted/50 border border-border/60 rounded-lg p-0.5">
+    <div className="flex items-center gap-1 bg-muted/50 border border-border/60 rounded-lg p-0.5 overflow-x-auto no-scrollbar shrink-0 max-w-[calc(100vw-8rem)] sm:max-w-none">
       {periods.map((p) => (
         <Link
           key={p.value}
           href={`${basePath}?period=${p.value}`}
           className={cn(
-            "inline-flex items-center justify-center rounded-md text-xs font-medium h-7 px-3 transition-all",
+            "inline-flex items-center justify-center rounded-md text-xs font-medium h-7 px-2.5 transition-all whitespace-nowrap",
             p.value === current
               ? "bg-primary text-primary-foreground shadow-sm"
               : "text-muted-foreground hover:text-foreground",

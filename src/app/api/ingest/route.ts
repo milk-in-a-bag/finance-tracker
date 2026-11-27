@@ -82,6 +82,7 @@ export async function POST(req: NextRequest) {
         counterparty: result.data.counterparty,
         account: result.data.account,
         transactionDate: result.data.transactionDate,
+        transactionCost: result.data.transactionCost ?? null,
         rawSms: message,
         categoryId: rule?.categoryId ?? null,
       },

@@ -28,14 +28,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
         style={{ backgroundColor: "#141a24" }}
       >
         <div className="flex min-h-screen bg-background">
           <SidebarNav />
-          <div className="flex-1 flex flex-col min-w-0">{children}</div>
+          <div className="flex-1 flex flex-col min-w-0 pb-16 lg:pb-0">
+            {children}
+          </div>
         </div>
       </body>
     </html>

@@ -75,12 +75,12 @@ export default async function DashboardPage({
       <PushRegistration />
 
       {/* ── Top bar ─────────────────────────────────────────────────── */}
-      <header className="h-14 flex items-center justify-between px-6 border-b border-border/60 bg-card/40 backdrop-blur-sm sticky top-0 z-10">
-        <h1 className="text-base font-semibold">Dashboard</h1>
+      <header className="h-14 flex items-center justify-between px-4 sm:px-6 border-b border-border/60 bg-card/40 backdrop-blur-sm sticky top-0 z-10 gap-3">
+        <h1 className="text-base font-semibold shrink-0">Dashboard</h1>
         <PeriodSwitcher current={period} />
       </header>
 
-      <main className="flex-1 px-6 py-6 space-y-6">
+      <main className="flex-1 px-4 sm:px-6 py-6 space-y-6">
         {/* ── Stat cards ──────────────────────────────────────────────── */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard
@@ -310,9 +310,13 @@ function StatCard({
   const showDelta = current != null;
 
   return (
-    <div className="bg-card border border-border/60 rounded-xl px-5 py-4 flex flex-col gap-3">
+    <div className="bg-card border border-border/60 rounded-xl px-4 sm:px-5 py-4 flex flex-col gap-3">
       <span className="text-xs font-medium text-muted-foreground">{label}</span>
-      <p className={`text-2xl font-bold tracking-tight ${a.text}`}>{value}</p>
+      <p
+        className={`text-xl sm:text-2xl font-bold tracking-tight truncate ${a.text}`}
+      >
+        {value}
+      </p>
       <div className="h-4 flex items-center">
         {showDelta ? (
           <DeltaBadge current={current!} prev={prev} unit={unit} />

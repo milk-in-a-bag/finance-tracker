@@ -47,14 +47,14 @@ export default async function TransactionsPage({
   return (
     <>
       {/* Top bar */}
-      <header className="h-14 flex items-center justify-between px-6 border-b border-border/60 bg-card/40 backdrop-blur-sm sticky top-0 z-10">
-        <h1 className="text-base font-semibold">Transactions</h1>
+      <header className="h-14 flex items-center justify-between px-4 sm:px-6 border-b border-border/60 bg-card/40 backdrop-blur-sm sticky top-0 z-10 gap-3">
+        <h1 className="text-base font-semibold shrink-0">Transactions</h1>
         <span className="text-xs text-muted-foreground">
           {transactions.length} record{transactions.length !== 1 ? "s" : ""}
         </span>
       </header>
 
-      <main className="flex-1 px-6 py-6 space-y-4">
+      <main className="flex-1 px-4 sm:px-6 py-6 space-y-4">
         {/* Filters */}
         <TransactionFilters categories={categories} />
 

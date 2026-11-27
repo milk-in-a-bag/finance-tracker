@@ -1,0 +1,165 @@
+{
+  "macroExportVersion": 1,
+  "macro": {
+    "m_name": "M-Pesa Ingest",
+    "m_description": "Forwards M-PESA notifications to the M-Pesa Tracker backend. Polls for real connectivity (up to 6 hours), then POSTs the message with up to 3 quick retries on failure.",
+    "m_enabled": true,
+    "m_completed": true,
+    "m_GUID": 0,
+    "aiGenerated": 1,
+    "localVariables": [
+      {
+        "m_name": "response_code",
+        "m_type": 1,
+        "m_intValue": 0,
+        "isLocalVar": true
+      },
+      {
+        "m_name": "connectivity_ok",
+        "m_type": 0,
+        "m_booleanValue": false,
+        "isLocalVar": true
+      }
+    ],
+    "m_triggerList": [
+      {
+        "m_classType": "NotificationTrigger",
+        "m_SIGUID": 0,
+        "m_option": 0,
+        "separateTitleAndMessage": true,
+        "matchOptionTitle": 0,
+        "matchOptionMessage": 2,
+        "messageContent": "M-PESA",
+        "ignoreCase": true
+      }
+    ],
+    "m_actionList": [
+      {
+        "m_classType": "SetVariableAction",
+        "m_SIGUID": 0,
+        "m_variable": { "m_name": "response_code", "m_type": 1, "isLocalVar": true },
+        "m_newIntValue": 0
+      },
+      {
+        "m_classType": "LoopAction",
+        "m_SIGUID": 0,
+        "m_option": 0,
+        "m_fixedOptionCount": 720
+      },
+      {
+        "m_classType": "ConnectivityCheckAction",
+        "m_SIGUID": 0,
+        "site": "www.google.com",
+        "timeout": 5000,
+        "variable": { "m_name": "connectivity_ok", "m_type": 0, "isLocalVar": true },
+        "blockActions": true
+      },
+      {
+        "m_classType": "IfConditionAction",
+        "m_SIGUID": 0,
+        "m_constraintList": [
+          {
+            "m_classType": "MacroDroidVariableConstraint",
+            "m_SIGUID": 0,
+            "m_variable": { "m_name": "connectivity_ok", "m_type": 0, "isLocalVar": true },
+            "m_booleanValue": true
+          }
+        ]
+      },
+      { "m_classType": "BreakFromLoopAction", "m_SIGUID": 0 },
+      { "m_classType": "ElseAction", "m_SIGUID": 0 },
+      {
+        "m_classType": "PauseAction",
+        "m_SIGUID": 0,
+        "m_delayInSeconds": 30
+      },
+      { "m_classType": "EndIfAction", "m_SIGUID": 0 },
+      { "m_classType": "EndLoopAction", "m_SIGUID": 0 },
+      {
+        "m_classType": "LoopAction",
+        "m_SIGUID": 0,
+        "m_option": 0,
+        "m_fixedOptionCount": 3
+      },
+      {
+        "m_classType": "HttpRequestAction",
+        "m_SIGUID": 0,
+        "requestConfig": {
+          "requestType": 1,
+          "urlToOpen": "https://YOUR-APP.vercel.app/api/ingest",
+          "requestTimeOutSeconds": 30,
+          "maxTotalDurationSeconds": 3600,
+          "contentType": "application/json",
+          "contentBodySource": 0,
+          "contentBodyText": "{\"message\":\"{notification}\"}",
+          "blockNextAction": true,
+          "saveReturnCodeToVariable": true,
+          "returnCodeVariableName": "response_code",
+          "followRedirects": true,
+          "headerParams": [
+            { "paramName": "x-webhook-secret", "paramValue": "PASTE_YOUR_WEBHOOK_SECRET_HERE" }
+          ]
+        }
+      },
+      {
+        "m_classType": "IfConditionAction",
+        "m_SIGUID": 0,
+        "m_isOrCondition": true,
+        "m_constraintList": [
+          {
+            "m_classType": "MacroDroidVariableConstraint",
+            "m_SIGUID": 0,
+            "m_variable": { "m_name": "response_code", "m_type": 1, "isLocalVar": true },
+            "m_intValue": 200
+          },
+          {
+            "m_classType": "MacroDroidVariableConstraint",
+            "m_SIGUID": 0,
+            "m_variable": { "m_name": "response_code", "m_type": 1, "isLocalVar": true },
+            "m_intValue": 201
+          }
+        ]
+      },
+      { "m_classType": "BreakFromLoopAction", "m_SIGUID": 0 },
+      { "m_classType": "ElseAction", "m_SIGUID": 0 },
+      {
+        "m_classType": "PauseAction",
+        "m_SIGUID": 0,
+        "m_delayInSeconds": 5
+      },
+      { "m_classType": "EndIfAction", "m_SIGUID": 0 },
+      { "m_classType": "EndLoopAction", "m_SIGUID": 0 },
+      {
+        "m_classType": "IfConditionAction",
+        "m_SIGUID": 0,
+        "m_isOrCondition": false,
+        "m_constraintList": [
+          {
+            "m_classType": "MacroDroidVariableConstraint",
+            "m_SIGUID": 0,
+            "m_variable": { "m_name": "response_code", "m_type": 1, "isLocalVar": true },
+            "m_intValue": 200,
+            "m_intNotEqual": true
+          },
+          {
+            "m_classType": "MacroDroidVariableConstraint",
+            "m_SIGUID": 0,
+            "m_variable": { "m_name": "response_code", "m_type": 1, "isLocalVar": true },
+            "m_intValue": 201,
+            "m_intNotEqual": true
+          }
+        ]
+      },
+      {
+        "m_classType": "LogAction",
+        "m_SIGUID": 0,
+        "m_logText": "M-Pesa ingest failed after 3 attempts. Last response code: {lv=response_code}",
+        "logLevel": 40
+      },
+      { "m_classType": "EndIfAction", "m_SIGUID": 0 }
+    ],
+    "m_constraintList": []
+  },
+  "globalVariables": [],
+  "userIcons": null
+}

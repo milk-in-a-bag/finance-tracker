@@ -7,6 +7,7 @@ export type ParsedMpesaTransaction = {
   counterparty: string;
   account?: string;
   transactionDate: Date;
+  transactionCost?: number;
 };
 
 export type ParseResult =
@@ -30,6 +31,16 @@ function looksLikeExpense(text: string): boolean {
 
 function parseAmount(raw: string): number {
   return parseFloat(raw.replace(/,/g, ""));
+}
+
+// Transaction cost line: "Transaction cost, Ksh2.00." or "Transaction cost, Ksh0.00."
+const COST_RE = /Transaction cost,\s*Ksh([\d,]+\.\d{2})/i;
+
+function parseTransactionCost(text: string): number | undefined {
+  const match = text.match(COST_RE);
+  if (!match) return undefined;
+  const cost = parseAmount(match[1]);
+  return cost > 0 ? cost : undefined;
 }
 
 function parseDateTime(dateStr: string, timeStr: string): Date {
@@ -74,6 +85,7 @@ export function parseMpesaSms(text: string): ParseResult {
         type: "WITHDRAWAL",
         counterparty: agent.trim(),
         transactionDate: parseDateTime(date, time),
+        transactionCost: parseTransactionCost(text),
       },
     };
   }
@@ -109,6 +121,7 @@ export function parseMpesaSms(text: string): ParseResult {
         counterparty: counterparty.trim(),
         account: account.trim(),
         transactionDate: parseDateTime(date, time),
+        transactionCost: parseTransactionCost(text),
       },
     };
   }
@@ -126,6 +139,7 @@ export function parseMpesaSms(text: string): ParseResult {
         type: "SENT",
         counterparty: counterparty.replace(/\s+/g, " ").trim(),
         transactionDate: parseDateTime(date, time),
+        transactionCost: parseTransactionCost(text),
       },
     };
   }

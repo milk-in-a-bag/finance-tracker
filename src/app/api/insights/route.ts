@@ -162,6 +162,13 @@ export async function GET(req: NextRequest) {
       0,
     );
 
+    // ── Total transaction fees (period-scoped) ─────────────────────────────
+    const totalFees = transactions.reduce(
+      (sum, t) => sum + (t.transactionCost ? Number(t.transactionCost) : 0),
+      0,
+    );
+    const feeCount = transactions.filter((t) => t.transactionCost).length;
+
     return NextResponse.json({
       topSpends,
       topCounterparties,
@@ -173,6 +180,8 @@ export async function GET(req: NextRequest) {
       recurringPayees,
       uncategorizedCount,
       uncategorizedTotal,
+      totalFees,
+      feeCount,
       totalTransactions: transactions.length,
       firstTransactionDate,
       unparsedMessages: unparsedMessages.map((m) => ({

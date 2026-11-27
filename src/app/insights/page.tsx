@@ -90,6 +90,8 @@ export default async function InsightsPage({
     recurringPayees = [],
     uncategorizedCount = 0,
     uncategorizedTotal = 0,
+    totalFees = 0,
+    feeCount = 0,
     totalTransactions = 0,
     firstTransactionDate = null,
     unparsedMessages = [],
@@ -107,29 +109,29 @@ export default async function InsightsPage({
 
   return (
     <>
-      <header className="h-14 flex items-center justify-between px-6 border-b border-border/60 bg-card/40 backdrop-blur-sm sticky top-0 z-10">
-        <h1 className="text-base font-semibold">Insights</h1>
+      <header className="h-14 flex items-center justify-between px-4 sm:px-6 border-b border-border/60 bg-card/40 backdrop-blur-sm sticky top-0 z-10 gap-3">
+        <h1 className="text-base font-semibold shrink-0">Insights</h1>
         <PeriodSwitcher current={period} basePath="/insights" />
       </header>
 
-      <main className="flex-1 px-6 py-6 space-y-6">
+      <main className="flex-1 px-4 sm:px-6 py-6 space-y-6">
         {/* ── Summary cards ─────────────────────────────────────────────── */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div className="bg-card border border-border/60 rounded-xl px-5 py-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+          <div className="bg-card border border-border/60 rounded-xl px-4 sm:px-5 py-4">
             <p className="text-xs text-muted-foreground mb-1">
               Total Transactions
             </p>
-            <p className="text-2xl font-bold text-primary">
+            <p className="text-xl sm:text-2xl font-bold text-primary">
               {totalTransactions}
             </p>
           </div>
-          <div className="bg-card border border-border/60 rounded-xl px-5 py-4">
+          <div className="bg-card border border-border/60 rounded-xl px-4 sm:px-5 py-4">
             <div className="flex items-center justify-between mb-1">
               <p className="text-xs text-muted-foreground">Uncategorized</p>
               <AllTimeBadge />
             </div>
             <p
-              className={`text-2xl font-bold ${uncategorizedCount > 0 ? "text-rose-400" : "text-emerald-400"}`}
+              className={`text-xl sm:text-2xl font-bold ${uncategorizedCount > 0 ? "text-rose-400" : "text-emerald-400"}`}
             >
               {uncategorizedCount}
             </p>
@@ -139,28 +141,39 @@ export default async function InsightsPage({
               </p>
             )}
           </div>
-          <div className="bg-card border border-border/60 rounded-xl px-5 py-4">
+          <div className="bg-card border border-border/60 rounded-xl px-4 sm:px-5 py-4">
             <p className="text-xs text-muted-foreground mb-1">
               Recurring Payees
             </p>
-            <p className="text-2xl font-bold text-violet-400">
+            <p className="text-xl sm:text-2xl font-bold text-violet-400">
               {recurringPayees.length}
             </p>
           </div>
           <div
-            className={`bg-card border rounded-xl px-5 py-4 ${unparsedMessages.length > 0 ? "border-rose-500/40 bg-rose-500/5" : "border-border/60"}`}
+            className={`bg-card border rounded-xl px-4 sm:px-5 py-4 ${unparsedMessages.length > 0 ? "border-rose-500/40 bg-rose-500/5" : "border-border/60"}`}
           >
             <div className="flex items-center justify-between mb-1">
               <p className="text-xs text-muted-foreground">Failed to Parse</p>
               <AllTimeBadge />
             </div>
             <p
-              className={`text-2xl font-bold ${unparsedMessages.length > 0 ? "text-rose-400" : "text-emerald-400"}`}
+              className={`text-xl sm:text-2xl font-bold ${unparsedMessages.length > 0 ? "text-rose-400" : "text-emerald-400"}`}
             >
               {unparsedMessages.length}
             </p>
             {unparsedMessages.length > 0 && (
               <p className="text-xs text-rose-400/70 mt-1">may affect totals</p>
+            )}
+          </div>
+          <div className="bg-card border border-border/60 rounded-xl px-4 sm:px-5 py-4">
+            <p className="text-xs text-muted-foreground mb-1">M-Pesa Fees</p>
+            <p className="text-xl sm:text-2xl font-bold text-amber-400 truncate">
+              {totalFees > 0 ? `Ksh ${totalFees.toFixed(2)}` : "—"}
+            </p>
+            {feeCount > 0 && (
+              <p className="text-xs text-muted-foreground mt-1">
+                across {feeCount} txn{feeCount !== 1 ? "s" : ""}
+              </p>
             )}
           </div>
         </div>
